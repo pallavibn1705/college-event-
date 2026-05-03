@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Coordinator Portal — OJAS FEST</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <style>
+    .port-header{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:28px 1.5rem}
+    .port-header h1{font-size:1.5rem;font-weight:800}
+    .port-header p{opacity:.75;font-size:.88rem;margin-top:4px}
+    thead th{background:var(--coord)!important}
+    .tab-btn.active{color:var(--coord)!important;border-bottom-color:var(--coord)!important;background:#d1fae5!important}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;justify-content:center;align-items:center}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--surface);border-radius:var(--radius);padding:28px;max-width:560px;width:95%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .modal h2{font-size:1.1rem;font-weight:800;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+    .modal-close{float:right;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);margin-top:-4px}
+    .badge-done{background:#d1fae5;color:#065f46}
+    .btn-danger{background:#dc2626;color:#fff;border:none}
+    .btn-danger:hover{background:#b91c1c}
+    .delete-confirm{background:#fee2e2;border:1px solid #fecaca;border-radius:8px;padding:14px 16px;margin-top:14px;display:none}
+    .delete-confirm.show{display:block}
+    .delete-confirm p{font-size:.88rem;color:#991b1b;margin-bottom:10px;font-weight:600}
+    .delete-confirm .btn-row{display:flex;gap:8px}
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand"><img src="/cu_logo.png" alt="CU"/> OJAS FEST</div>
+    <div class="topbar-links">
+      <a href="/">Home</a>
+      <a href="/management/">📊 Management</a>
+      <a href="/students/">🎓 Students</a>
+      <a href="/coordinators/" class="active">📋 Coordinators</a>
+    </div>
+  </nav>
+  <div class="port-header">
+    <h1>📋 Coordinator Portal</h1>
+    <p>Add events, update venue &amp; timing, enter results, register students</p>
+  </div>
+  <div class="page-wrap">
+    <div class="section-tabs">
+      <button class="tab-btn active" onclick="sw('add',this)">➕ Add Event</button>
+      <button class="tab-btn" onclick="sw('results',this)">🏆 Enter Result</button>
+      <button class="tab-btn" onclick="sw('events',this)">✏️ Manage Events</button>
+      <button class="tab-btn" onclick="sw('register',this)">🎓 Register Student</button>
+    </div>
+
+    <!-- ── ADD EVENT ── -->
+    <div class="tab-panel active" id="tab-add">
+      <div class="form-section">
+        <h2>➕ Add a New Event</h2>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="required">Event Name</label>
+          <input id="neName" placeholder="e.g. Standup Comedy" style="padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:.95rem;background:var(--bg);color:var(--text);outline:none;width:100%;font-family:inherit"/>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="required">Organising School</label>
+            <select id="neDept"><option value="">— Select —</option></select>
+          </div>
+          <div class="form-group">
+            <label class="required">Category</label>
+            <select id="neCat">
+              <option value="Solo">Solo</option>
+              <option value="Group">Group</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">Day</label>
+            <select id="neDay">
+              <option value="April 1">April 1</option>
+              <option value="April 2">April 2</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Venue</label>
+            <input id="neVenue" placeholder="e.g. Auditorium, Room 101"/>
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input id="neTime" placeholder="e.g. 2:00 PM – 4:00 PM"/>
+          </div>
+          <div class="form-group">
+            <label>Incharge Club</label>
+            <input id="neClub" placeholder="e.g. Drama Club"/>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-coord" onclick="addEvent()">➕ Add Event</button>
+        </div>
+        <div class="alert" id="addAlert"></div>
+      </div>
+    </div>
+
+    <!-- ── ENTER RESULTS ── -->
+    <div class="tab-panel" id="tab-results">
+      <div class="filters">
+        <input id="reQ" placeholder="Search event to enter result…" oninput="filterRE()"/>
+      </div>
+      <div id="reList" class="loading">Loading…</div>
+    </div>
+
+    <!-- ── MANAGE EVENTS ── -->
+    <div class="tab-panel" id="tab-events">
+      <div class="filters">
+        <input id="ceQ" placeholder="Search event…" oninput="filterCE()"/>
+        <select id="ceDay" onchange="filterCE()">
+          <option value="">All Days</option>
+          <option value="April 1">April 1</option>
+          <option value="April 2">April 2</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Event</th><th>School</th><th>Day</th><th>Venue</th><th>Time</th><th>Type</th><th>Action</th></tr></thead>
+          <tbody id="ceTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── REGISTER STUDENT ── -->
+    <div class="tab-panel" id="tab-register">
+      <div class="form-section">
+        <h2>🎓 Register a Student for an Event</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="required">Full Name</label>
+            <input id="regName" placeholder="e.g. Arjun Sharma"/>
+          </div>
+          <div class="form-group">
+            <label class="required">Email ID</label>
+            <input id="regMail" placeholder="e.g. arjun@university.edu.in" type="email"/>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input id="regPhone" placeholder="e.g. 9876543210"/>
+          </div>
+          <div class="form-group">
+            <label>School</label>
+            <select id="regSchool">
+              <option value="">— Select School —</option>
+              <option>School of Arts, Humanities &amp; Social Sciences</option>
+              <option>School of Management Sciences</option>
+              <option>School of Law, Governance &amp; Public Policy</option>
+              <option>School of Mathematics &amp; Natural Sciences</option>
+              <option>School of Biosciences</option>
+              <option>School of Engineering</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="required">Event</label>
+            <select id="regEvent"><option value="">— Select Event —</option></select>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-coord" onclick="registerStudent()">🎓 Register Student</button>
+        </div>
+        <div class="alert" id="regAlert"></div>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><p>OJAS FEST · Coordinator Portal · Chanakya University</p></footer>
+
+  <!-- ── Edit / Delete Event Modal ── -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h2>✏️ Edit Event</h2>
+      <input type="hidden" id="editId"/>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="required">Event Name</label>
+          <input id="editName"/>
+        </div>
+        <div class="form-group">
+          <label>Day</label>
+          <select id="editDay">
+            <option value="">— Select —</option>
+            <option value="April 1">April 1</option>
+            <option value="April 2">April 2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Venue</label>
+          <input id="editVenue"/>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input id="editTime"/>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="editCat">
+            <option value="Solo">Solo</option>
+            <option value="Group">Group</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Incharge Club</label>
+          <input id="editClub"/>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-coord" onclick="saveEdit()">💾 Save Changes</button>
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="showDeleteConfirm()">🗑️ Delete Event</button>
+      </div>
+      <!-- Delete confirmation inline -->
+      <div class="delete-confirm" id="deleteConfirm">
+        <p>⚠️ Are you sure you want to permanently delete this event? This also removes all its results.</p>
+        <div class="btn-row">
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Yes, Delete</button>
+          <button class="btn btn-outline btn-sm" onclick="hideDeleteConfirm()">Cancel</button>
+        </div>
+      </div>
+      <div class="alert" id="editAlert"></div>
+    </div>
+  </div>
+
+  <!-- ── Add Result Modal ── -->
+  <div class="modal-overlay" id="resModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeResModal()">×</button>
+      <h2 id="resModalTitle">🏆 Enter Result</h2>
+      <input type="hidden" id="resEventId"/>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="required">Winner Name</label>
+          <input id="resWinner" placeholder="Full name"/>
+        </div>
+        <div class="form-group">
+          <label class="required">Position</label>
+          <select id="resPos">
+            <option value="1st">🥇 1st Place</option>
+            <option value="2nd">🥈 2nd Place</option>
+            <option value="3rd">🥉 3rd Place</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>School</label>
+          <select id="resSchool">
+            <option value="">— Select School —</option>
+            <option>School of Arts, Humanities &amp; Social Sciences</option>
+            <option>School of Management Sciences</option>
+            <option>School of Law, Governance &amp; Public Policy</option>
+            <option>School of Mathematics &amp; Natural Sciences</option>
+            <option>School of Biosciences</option>
+            <option>School of Engineering</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-coord" onclick="saveResult()">💾 Save Result</button>
+        <button class="btn btn-outline" onclick="closeResModal()">Cancel</button>
+      </div>
+      <div class="alert" id="resAlert"></div>
+    </div>
+  </div>
+
+<script>
+let allEv=[], allDepts=[], allRes=[];
+
+window.sw=function(id,btn){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  btn.classList.add("active");
+};
+
+function showAlert(id,msg,type="success"){
+  const el=document.getElementById(id);
+  el.className=`alert alert-${type} show`;
+  el.textContent=msg;
+  setTimeout(()=>el.classList.remove("show"),3500);
+}
+
+async function load(){
+  const [evR,deptR,resR]=await Promise.all([
+    fetch("/api/events").then(r=>r.json()),
+    fetch("/api/departments").then(r=>r.json()),
+    fetch("/api/results").then(r=>r.json()),
+  ]);
+  allEv=evR||[]; allDepts=deptR||[]; allRes=resR||[];
+
+  // Populate school select in Add Event tab (only on first load)
+  const sel=document.getElementById("neDept");
+  if(sel.options.length<=1){
+    allDepts.forEach(d=>{
+      const o=document.createElement("option");
+      o.value=d.dept_id; o.textContent=d.dept_name.replace("School of ","");
+      sel.appendChild(o);
+    });
+  }
+
+  // Refresh event select in Register Student tab (always)
+  refreshRegisterDropdown();
+
+  renderCE(allEv);
+  renderRE(allEv);
+}
+
+// ── Manage Events table ──────────────────────────────────────
+function renderCE(data){
+  const SHORT={"School of Arts, Humanities & Social Sciences":"SoAHSS","School of Management Sciences":"SoMS","School of Law, Governance & Public Policy":"SoLGPP","School of Mathematics & Natural Sciences":"SoMNS","School of Biosciences":"SoB","School of Engineering":"SoE"};
+  document.getElementById("ceTbl").innerHTML=data.map((e,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:.76rem">${i+1}</td>
+      <td><strong>${e.event_name}</strong></td>
+      <td style="font-size:.8rem">${SHORT[e.departments?.dept_name]||"—"}</td>
+      <td><span class="badge ${e.event_day==="April 1"?"badge-apr1":"badge-apr2"}">${e.event_day||"TBD"}</span></td>
+      <td style="font-size:.82rem">${e.venue||"TBD"}</td>
+      <td style="font-size:.82rem">${e.event_time||"—"}</td>
+      <td><span class="badge ${e.category==="Solo"?"badge-solo":"badge-group"}">${e.category}</span></td>
+      <td><button class="btn btn-coord btn-sm" onclick="openEdit(${e.event_id})">✏️ Edit / Delete</button></td>
+    </tr>`).join("")||`<tr><td colspan="8" class="empty">No events</td></tr>`;
+}
+
+window.filterCE=function(){
+  const q=document.getElementById("ceQ").value.toLowerCase();
+  const day=document.getElementById("ceDay").value;
+  renderCE(allEv.filter(e=>e.event_name.toLowerCase().includes(q)&&(!day||e.event_day===day)));
+};
+
+// ── Enter Results list ───────────────────────────────────────
+function renderRE(data){
+  const el=document.getElementById("reList");
+  const q=(document.getElementById("reQ")||{}).value?.toLowerCase()||"";
+  const filtered=data.filter(e=>e.event_name.toLowerCase().includes(q));
+  if(!filtered.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><p>No events found</p></div>`;return;}
+  el.innerHTML=filtered.map(e=>{
+    const wins=allRes.filter(r=>r.event_id===e.event_id).sort((a,b)=>{
+      const o={"1st":1,"2nd":2,"3rd":3};return(o[a.position]||9)-(o[b.position]||9);
+    });
+    return `<div class="event-card">
+      <h3>${e.event_name}
+        <span class="badge ${e.category==="Solo"?"badge-solo":"badge-group"}" style="margin-left:8px;font-size:.7rem">${e.category}</span>
+        <span class="badge ${e.event_day==="April 1"?"badge-apr1":"badge-apr2"}" style="margin-left:4px;font-size:.7rem">${e.event_day||"TBD"}</span>
+        ${wins.length?`<span class="badge badge-done" style="margin-left:4px;font-size:.7rem">✅ Results In</span>`:""}
+      </h3>
+      ${wins.length?`<div style="margin-bottom:12px">${wins.map(w=>{
+        const ico=w.position==="1st"?"🥇":w.position==="2nd"?"🥈":"🥉";
+        return `<span class="chip chip-win ${w.position==="1st"?"gold":w.position==="2nd"?"silver":"bronze"}">${ico} ${w.winner_name}</span>`;
+      }).join("")}</div>`:""}
+      <button class="btn btn-coord btn-sm" onclick="openResModal(${e.event_id},'${e.event_name.replace(/'/g,"\\'")}')">🏆 Add Result</button>
+    </div>`;
+  }).join("");
+}
+
+window.filterRE=function(){renderRE(allEv);};
+
+// ── Edit modal ───────────────────────────────────────────────
+window.openEdit=function(id){
+  const ev=allEv.find(e=>e.event_id===id); if(!ev) return;
+  document.getElementById("editId").value    =id;
+  document.getElementById("editName").value  =ev.event_name;
+  document.getElementById("editDay").value   =ev.event_day||"";
+  document.getElementById("editVenue").value =ev.venue||"";
+  document.getElementById("editTime").value  =ev.event_time||"";
+  document.getElementById("editCat").value   =ev.category||"Solo";
+  document.getElementById("editClub").value  =ev.incharge_club||"";
+  document.getElementById("deleteConfirm").classList.remove("show");
+  document.getElementById("editModal").classList.add("show");
+};
+window.closeModal=function(){document.getElementById("editModal").classList.remove("show");};
+
+window.showDeleteConfirm=function(){document.getElementById("deleteConfirm").classList.add("show");};
+window.hideDeleteConfirm=function(){document.getElementById("deleteConfirm").classList.remove("show");};
+
+window.confirmDelete=async function(){
+  const id=parseInt(document.getElementById("editId").value);
+  const evName=document.getElementById("editName").value;
+  try{
+    const r=await fetch(`/api/events/${id}`,{method:"DELETE"});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){
+      throw new Error(data.detail || data.error || `HTTP ${r.status}`);
+    }
+    closeModal();
+    // Reload all data fresh from server so every tab syncs
+    await load();
+  }catch(e){
+    hideDeleteConfirm();
+    showAlert("editAlert","❌ Delete failed: "+e.message,"error");
+  }
+};
+
+window.saveEdit=async function(){
+  const id=parseInt(document.getElementById("editId").value);
+  const payload={
+    event_name:    document.getElementById("editName").value.trim(),
+    event_day:     document.getElementById("editDay").value||null,
+    venue:         document.getElementById("editVenue").value.trim()||null,
+    event_time:    document.getElementById("editTime").value.trim()||null,
+    category:      document.getElementById("editCat").value,
+    incharge_club: document.getElementById("editClub").value.trim()||null,
+  };
+  if(!payload.event_name){showAlert("editAlert","Event name is required","error");return;}
+  try{
+    const r=await fetch(`/api/events/${id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error(await r.text());
+    showAlert("editAlert","Saved ✅");
+    const idx=allEv.findIndex(e=>e.event_id===id);
+    if(idx>=0) allEv[idx]={...allEv[idx],...payload};
+    renderCE(allEv); renderRE(allEv);
+    setTimeout(closeModal,1500);
+  }catch(e){showAlert("editAlert","Error: "+e.message,"error");}
+};
+
+// ── Result modal ─────────────────────────────────────────────
+window.openResModal=function(evId,evName){
+  document.getElementById("resEventId").value=evId;
+  document.getElementById("resModalTitle").textContent=`🏆 Enter Result — ${evName}`;
+  document.getElementById("resWinner").value="";
+  document.getElementById("resSchool").value="";
+  document.getElementById("resPos").value="1st";
+  document.getElementById("resModal").classList.add("show");
+};
+window.closeResModal=function(){document.getElementById("resModal").classList.remove("show");};
+
+window.saveResult=async function(){
+  const payload={
+    event_id:           parseInt(document.getElementById("resEventId").value),
+    winner_name:        document.getElementById("resWinner").value.trim(),
+    position:           document.getElementById("resPos").value,
+    winner_school_name: document.getElementById("resSchool").value||null,
+  };
+  if(!payload.winner_name){showAlert("resAlert","Winner name is required","error");return;}
+  try{
+    const r=await fetch("/api/results",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error(await r.text());
+    const saved=await r.json();
+    allRes.push(Array.isArray(saved)?saved[0]:saved);
+    showAlert("resAlert","Result saved ✅");
+    renderRE(allEv);
+    setTimeout(closeResModal,1500);
+  }catch(e){showAlert("resAlert","Error: "+e.message,"error");}
+};
+
+// ── Add event ────────────────────────────────────────────────
+window.addEvent=async function(){
+  const payload={
+    event_name:    document.getElementById("neName").value.trim(),
+    dept_id:       parseInt(document.getElementById("neDept").value)||null,
+    category:      document.getElementById("neCat").value,
+    event_day:     document.getElementById("neDay").value||null,
+    venue:         document.getElementById("neVenue").value.trim()||null,
+    event_time:    document.getElementById("neTime").value.trim()||null,
+    incharge_club: document.getElementById("neClub").value.trim()||null,
+  };
+  if(!payload.event_name){showAlert("addAlert","Event name is required","error");return;}
+  try{
+    const r=await fetch("/api/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error(await r.text());
+    const saved=await r.json();
+    const newEv=Array.isArray(saved)?saved[0]:saved;
+    allEv.push(newEv);
+    showAlert("addAlert","Event added successfully ✅");
+    ["neName","neVenue","neTime","neClub"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("neDept").value="";
+    refreshRegisterDropdown();
+  }catch(e){showAlert("addAlert","Error: "+e.message,"error");}
+};
+
+// ── Register student ─────────────────────────────────────────
+window.registerStudent=async function(){
+  const payload={
+    name:         document.getElementById("regName").value.trim(),
+    mail_id:      document.getElementById("regMail").value.trim(),
+    phone_number: document.getElementById("regPhone").value.trim()||null,
+    school:       document.getElementById("regSchool").value||null,
+    event_id:     parseInt(document.getElementById("regEvent").value)||null,
+  };
+  if(!payload.name||!payload.mail_id||!payload.event_id){
+    showAlert("regAlert","Name, Email and Event are required","error"); return;
+  }
+  try{
+    const r=await fetch("/api/register-student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data=await r.json();
+    if(!r.ok) throw new Error(data.error||await r.text());
+    showAlert("regAlert",`${payload.name} registered successfully ✅`);
+    ["regName","regMail","regPhone"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("regSchool").value="";
+    document.getElementById("regEvent").value="";
+  }catch(e){showAlert("regAlert","Error: "+e.message,"error");}
+};
+
+function refreshRegisterDropdown(){
+  const evSel=document.getElementById("regEvent");
+  evSel.innerHTML=`<option value="">— Select Event —</option>`;
+  allEv.forEach(e=>{
+    const o=document.createElement("option");
+    o.value=e.event_id;
+    o.textContent=`${e.event_name} (${e.event_day||"TBD"})`;
+    evSel.appendChild(o);
+  });
+}
+
+load();
+</script>
+</body>
+</html>

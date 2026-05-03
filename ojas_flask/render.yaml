@@ -1,0 +1,16 @@
+# Render deployment configuration
+# Docs: https://render.com/docs/render-yaml
+
+services:
+  - type: web
+    name: ojas-fest
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: SUPABASE_URL
+        sync: false        # set this in Render dashboard
+      - key: SUPABASE_KEY
+        sync: false        # set this in Render dashboard
+      - key: FLASK_DEBUG
+        value: false

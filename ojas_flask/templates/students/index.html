@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Student Portal — OJAS FEST</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <style>
+    .port-header{background:linear-gradient(135deg,#0c4a6e,#0e7490);color:#fff;padding:28px 1.5rem}
+    .port-header h1{font-size:1.5rem;font-weight:800}
+    .port-header p{opacity:.75;font-size:.88rem;margin-top:4px}
+    thead th{background:var(--student)!important}
+    .tab-btn.active{color:var(--student)!important;border-bottom-color:var(--student)!important;background:#e0f2fe!important}
+    .search-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px;box-shadow:var(--shadow)}
+    .search-box h2{font-size:1rem;font-weight:700;margin-bottom:14px}
+    .search-row{display:flex;gap:10px;flex-wrap:wrap}
+    .search-row input{flex:1;min-width:220px;padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-size:.95rem;outline:none;transition:border-color .15s}
+    .search-row input:focus{border-color:var(--student)}
+    .search-row button{padding:12px 22px;background:var(--student);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .search-row button:hover{background:#0c4a6e}
+    .explain-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:.86rem;color:#0c4a6e;line-height:1.7}
+    .explain-box strong{display:block;font-size:.9rem;margin-bottom:4px;color:#0e7490}
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand"><img src="/cu_logo.png" alt="CU"/> OJAS FEST</div>
+    <div class="topbar-links">
+      <a href="/">Home</a>
+      <a href="/management/">📊 Management</a>
+      <a href="/students/" class="active">🎓 Students</a>
+      <a href="/coordinators/">📋 Coordinators</a>
+    </div>
+  </nav>
+  <div class="port-header">
+    <h1>🎓 Student Portal</h1>
+    <p>Search events, see venue &amp; participants, check your results</p>
+  </div>
+  <div class="page-wrap">
+    <div class="section-tabs">
+      <button class="tab-btn active" onclick="sw('events',this)">📅 Search Events</button>
+      <button class="tab-btn" onclick="sw('checkwin',this)">🏆 Did I Win?</button>
+      <button class="tab-btn" onclick="sw('schedule',this)">🗓️ Full Schedule</button>
+    </div>
+
+    <!-- SEARCH EVENTS -->
+    <div class="tab-panel active" id="tab-events">
+      <div class="explain-box">
+        <strong>💡 Solo vs Group — what's the difference?</strong>
+        <b>Solo events</b> are individual competitions — one person performs or competes alone (e.g. Classical Vocal Solo, Elocution, Painting). &nbsp;
+        <b>Group events</b> involve a team of 2 or more students performing together (e.g. Contemporary Group Dance, Western Group Song, Skit).
+      </div>
+      <div class="search-box">
+        <h2>🔍 Find an Event</h2>
+        <div class="search-row">
+          <input id="evQ" placeholder="Type event name — e.g. Elocution, Reel Making, Quiz, Skit…" oninput="liveSearch()"/>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <select id="fDay" onchange="liveSearch()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.86rem">
+            <option value="">All Days</option>
+            <option value="April 1">April 1</option>
+            <option value="April 2">April 2</option>
+          </select>
+          <select id="fCat" onchange="liveSearch()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.86rem">
+            <option value="">Solo &amp; Group</option>
+            <option value="Solo">Solo only</option>
+            <option value="Group">Group only</option>
+          </select>
+          <select id="fSch" onchange="liveSearch()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:.86rem">
+            <option value="">All Schools</option>
+          </select>
+        </div>
+      </div>
+      <div id="evResults" class="loading">Loading events…</div>
+    </div>
+
+    <!-- DID I WIN -->
+    <div class="tab-panel" id="tab-checkwin">
+      <div class="search-box">
+        <h2>🏆 Check Your Results</h2>
+        <p style="font-size:.86rem;color:var(--muted);margin-bottom:14px">Enter your name exactly as registered to see if you won</p>
+        <div class="search-row">
+          <input id="winQ" placeholder="Type your full name — e.g. Haritra Saravanan"/>
+          <button onclick="checkWin()">Search</button>
+        </div>
+      </div>
+      <div id="winResults"></div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="tab-panel" id="tab-schedule">
+      <div class="filters">
+        <input id="schQ" placeholder="Search event…" oninput="filterSched()"/>
+        <select id="schDay" onchange="filterSched()">
+          <option value="">All Days</option>
+          <option value="April 1">April 1</option>
+          <option value="April 2">April 2</option>
+        </select>
+        <select id="schCat" onchange="filterSched()">
+          <option value="">All</option>
+          <option value="Solo">Solo</option>
+          <option value="Group">Group</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Event</th><th>School</th><th>Day</th><th>Venue</th><th>Time</th><th>Type</th><th>Club</th></tr></thead>
+          <tbody id="schedTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><p>OJAS FEST · Student Portal · Chanakya University</p></footer>
+
+<script>
+let allEv=[], allRes=[], allParts=[];
+
+window.sw = function(id, btn){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  btn.classList.add("active");
+};
+
+async function load(){
+  const [evR, resR, parR] = await Promise.all([
+    fetch("/api/events").then(r=>r.json()),
+    fetch("/api/results").then(r=>r.json()),
+    fetch("/api/participation").then(r=>r.json()),
+  ]);
+  allEv    = evR  || [];
+  allRes   = resR || [];
+  allParts = parR || [];
+
+  // Populate school filter
+  const schools = [...new Set(allEv.map(e=>e.departments?.dept_name).filter(Boolean))].sort();
+  const sel = document.getElementById("fSch");
+  schools.forEach(s=>{
+    const o = document.createElement("option");
+    o.value = s; o.textContent = s.replace("School of ","");
+    sel.appendChild(o);
+  });
+
+  renderCards(allEv);
+  renderSched(allEv);
+}
+
+function dayBadge(d){
+  if(d==="April 1") return `<span class="badge badge-apr1">April 1</span>`;
+  if(d==="April 2") return `<span class="badge badge-apr2">April 2</span>`;
+  return `<span class="badge" style="background:#f3f4f6;color:#374151">${d||"TBD"}</span>`;
+}
+
+function renderCards(events){
+  const el = document.getElementById("evResults");
+  if(!events.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><p>No events match</p></div>`;
+    return;
+  }
+  el.innerHTML = events.map(e=>{
+    const parts = allParts.filter(p=>p.event_id===e.event_id);
+    const wins  = allRes.filter(r=>r.event_id===e.event_id).sort((a,b)=>{
+      const order={"1st":1,"2nd":2,"3rd":3};
+      return (order[a.position]||9)-(order[b.position]||9);
+    });
+    const catClass = e.category==="Solo" ? "badge-solo" : "badge-group";
+    return `<div class="event-card">
+      <h3>${e.event_name}
+        <span class="badge ${catClass}" style="margin-left:8px;font-size:.7rem">${e.category}</span>
+        ${dayBadge(e.event_day)}
+      </h3>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="label">📍 Venue</div><div class="value">${e.venue||"TBD"}</div></div>
+        <div class="meta-item"><div class="label">⏰ Time</div><div class="value">${e.event_time||"TBD"}</div></div>
+        <div class="meta-item"><div class="label">🏫 School</div><div class="value">${(e.departments?.dept_name||"—").replace("School of ","")}</div></div>
+        <div class="meta-item"><div class="label">🎭 Club</div><div class="value">${e.incharge_club||"—"}</div></div>
+      </div>
+      ${parts.length?`<div style="margin-top:10px"><div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:6px">Registered Participants (${parts.length})</div>
+        ${parts.map(p=>`<span class="chip chip-par">${p.participants?.name||"—"}</span>`).join("")}
+      </div>`:""}
+      ${wins.length?`<div style="margin-top:12px"><div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:6px">🏆 Winners</div>
+        ${wins.map(w=>{
+          const g=w.position==="1st"?"gold":w.position==="2nd"?"silver":"bronze";
+          const ico=w.position==="1st"?"🥇":w.position==="2nd"?"🥈":"🥉";
+          return `<span class="chip chip-win ${g}">${ico} ${w.winner_name}</span>`;
+        }).join("")}
+      </div>`:""}
+    </div>`;
+  }).join("");
+}
+
+window.liveSearch = function(){
+  const q   = document.getElementById("evQ").value.toLowerCase();
+  const day = document.getElementById("fDay").value;
+  const cat = document.getElementById("fCat").value;
+  const sch = document.getElementById("fSch").value;
+  const f   = allEv.filter(e=>
+    e.event_name.toLowerCase().includes(q) &&
+    (!day || e.event_day===day) &&
+    (!cat || e.category===cat) &&
+    (!sch || e.departments?.dept_name===sch)
+  );
+  renderCards(f);
+};
+
+window.checkWin = function(){
+  const q  = document.getElementById("winQ").value.trim().toLowerCase();
+  if(!q) return;
+  const el = document.getElementById("winResults");
+
+  const wins = allRes.filter(r=>(r.winner_name||"").toLowerCase().includes(q));
+  const regs = allParts.filter(p=>(p.participants?.name||"").toLowerCase().includes(q));
+
+  if(!wins.length && !regs.length){
+    el.innerHTML=`<div class="alert alert-error show">No records found for "<strong>${q}</strong>". Please check the spelling.</div>`;
+    return;
+  }
+
+  let html = "";
+  if(wins.length){
+    html += `<div style="margin-bottom:24px">
+      <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:14px;color:#f59e0b">🎉 Won in ${wins.length} event${wins.length>1?"s":""}!</h3>
+      ${wins.map(w=>{
+        const ico=w.position==="1st"?"🥇":w.position==="2nd"?"🥈":"🥉";
+        const bg=w.position==="1st"?"#fef3c7":w.position==="2nd"?"#f1f5f9":"#fff7ed";
+        const col=w.position==="1st"?"#92400e":w.position==="2nd"?"#475569":"#7c2d12";
+        return `<div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid ${col};border-radius:10px;padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:14px">
+          <span style="font-size:2.2rem">${ico}</span>
+          <div>
+            <div style="font-weight:800;font-size:1rem">${w.events?.event_name||"—"}</div>
+            <div style="font-size:.82rem;color:var(--muted);margin-top:3px">${w.winner_school_name||""}</div>
+            <span style="display:inline-block;margin-top:6px;padding:4px 14px;border-radius:20px;font-size:.82rem;font-weight:700;background:${bg};color:${col}">${w.position} Place</span>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+  if(regs.length){
+    html += `<div>
+      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:10px;color:var(--muted)">Registered Events (${regs.length})</h3>
+      ${regs.map(r=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px">
+        <div style="font-weight:700">${r.events?.event_name||"—"}</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:3px">${r.participants?.name||""}</div>
+      </div>`).join("")}
+    </div>`;
+  }
+  el.innerHTML = html;
+};
+
+function renderSched(data){
+  document.getElementById("schedTbl").innerHTML = data.map((e,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:.76rem">${i+1}</td>
+      <td><strong>${e.event_name}</strong></td>
+      <td style="font-size:.8rem">${(e.departments?.dept_name||"—").replace("School of ","")}</td>
+      <td>${dayBadge(e.event_day)}</td>
+      <td style="font-size:.82rem">${e.venue||"TBD"}</td>
+      <td style="font-size:.82rem">${e.event_time||"—"}</td>
+      <td><span class="badge ${e.category==="Solo"?"badge-solo":"badge-group"}">${e.category}</span></td>
+      <td style="font-size:.78rem;color:var(--muted)">${e.incharge_club||"—"}</td>
+    </tr>`).join("") || `<tr><td colspan="8" class="empty">No events</td></tr>`;
+}
+
+window.filterSched = function(){
+  const q   = document.getElementById("schQ").value.toLowerCase();
+  const day = document.getElementById("schDay").value;
+  const cat = document.getElementById("schCat").value;
+  const f   = allEv.filter(e=>
+    e.event_name.toLowerCase().includes(q) &&
+    (!day || e.event_day===day) &&
+    (!cat || e.category===cat)
+  );
+  renderSched(f);
+};
+
+load();
+</script>
+</body>
+</html>

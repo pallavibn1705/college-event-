@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Management Portal — OJAS FEST</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    .port-header{background:linear-gradient(135deg,#3b0764,#6d28d9);color:#fff;padding:28px 1.5rem}
+    .port-header h1{font-size:1.5rem;font-weight:800}
+    .port-header p{opacity:.75;font-size:.88rem;margin-top:4px}
+    thead th{background:var(--mgmt)!important}
+    .tab-btn.active{color:var(--mgmt)!important;border-bottom-color:var(--mgmt)!important;background:#ede9fe!important}
+    .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;box-shadow:var(--shadow)}
+    .chart-box h3{font-size:.88rem;font-weight:700;margin-bottom:14px;color:var(--text)}
+    /* Podium */
+    .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+    @media(max-width:600px){.podium{grid-template-columns:1fr}}
+    .podium-card{border-radius:14px;padding:22px 16px;text-align:center;box-shadow:var(--shadow)}
+    .podium-card.gold  {background:linear-gradient(135deg,#fef9c3,#fde68a);border:2px solid #f59e0b}
+    .podium-card.silver{background:linear-gradient(135deg,#f8fafc,#e2e8f0);border:2px solid #94a3b8}
+    .podium-card.bronze{background:linear-gradient(135deg,#fff7ed,#fed7aa);border:2px solid #f97316}
+    .podium-trophy{font-size:2.4rem;margin-bottom:4px}
+    .podium-rank{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;opacity:.6}
+    .podium-school{font-size:.9rem;font-weight:800;margin-bottom:12px;line-height:1.35}
+    .podium-medals{display:flex;justify-content:center;gap:14px;font-size:.85rem;font-weight:700}
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand"><img src="/cu_logo.png" alt="CU"/> OJAS FEST</div>
+    <div class="topbar-links">
+      <a href="/">Home</a>
+      <a href="/management/" class="active">📊 Management</a>
+      <a href="/students/">🎓 Students</a>
+      <a href="/coordinators/">📋 Coordinators</a>
+    </div>
+  </nav>
+  <div class="port-header">
+    <h1>📊 Management Portal</h1>
+    <p>School-wise analytics, participation trends &amp; medal leaderboard</p>
+  </div>
+  <div class="page-wrap">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="sEvents">—</div><div class="stat-label">Events</div></div>
+      <div class="stat-card"><div class="stat-num" id="sPar">—</div><div class="stat-label">Participants</div></div>
+      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Schools</div></div>
+      <div class="stat-card"><div class="stat-num" id="sResults">—</div><div class="stat-label">Results In</div></div>
+      <div class="stat-card"><div class="stat-num">₹4L</div><div class="stat-label">Prize Pool</div></div>
+    </div>
+
+    <div class="section-tabs">
+      <button class="tab-btn active" onclick="sw('overview',this)">📈 Overview</button>
+      <button class="tab-btn" onclick="sw('leaderboard',this)">🏆 Leaderboard</button>
+      <button class="tab-btn" onclick="sw('events',this)">📅 All Events</button>
+      <button class="tab-btn" onclick="sw('participants',this)">👥 Participants</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="chart-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+        <div class="chart-box"><h3>👥 Participants per School</h3><canvas id="chartSchPar" height="220"></canvas></div>
+        <div class="chart-box"><h3>📅 Events per School</h3><canvas id="chartSchEv" height="220"></canvas></div>
+      </div>
+      <div class="chart-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px">
+        <div class="chart-box"><h3>📆 Day Split (April 1 vs 2)</h3><canvas id="chartDay" height="220"></canvas></div>
+        <div class="chart-box"><h3>🎭 Solo vs Group</h3><canvas id="chartCat" height="220"></canvas></div>
+      </div>
+      <div class="chart-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px">
+        <div class="chart-box"><h3>🏅 Medal Tally by School</h3><canvas id="chartMedals" height="280"></canvas></div>
+        <div class="chart-box"><h3>🔥 Top Events by Registrations</h3><canvas id="chartTopEv" height="280"></canvas></div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="tab-panel" id="tab-leaderboard">
+      <div class="podium" id="podium"></div>
+      <div id="lbRest"></div>
+    </div>
+
+    <!-- ALL EVENTS -->
+    <div class="tab-panel" id="tab-events">
+      <div class="filters">
+        <input id="evQ" placeholder="Search event…" oninput="filterEv()"/>
+        <select id="evDay" onchange="filterEv()">
+          <option value="">All Days</option>
+          <option value="April 1">April 1</option>
+          <option value="April 2">April 2</option>
+        </select>
+        <select id="evCat" onchange="filterEv()">
+          <option value="">All</option>
+          <option value="Solo">Solo</option>
+          <option value="Group">Group</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Event</th><th>School</th><th>Day</th><th>Venue</th><th>Time</th><th>Type</th><th>Participants</th><th>Winners</th></tr></thead>
+          <tbody id="evTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div class="tab-panel" id="tab-participants">
+      <div class="filters">
+        <input id="pQ" placeholder="Search name or email…" oninput="filterP()"/>
+        <select id="pSch" onchange="filterP()"><option value="">All Schools</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>School</th></tr></thead>
+          <tbody id="pTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer class="footer"><p>OJAS FEST · Management Portal · Chanakya University</p></footer>
+
+<script>
+const SHORT = {
+  "School of Arts, Humanities & Social Sciences": "SoAHSS",
+  "School of Management Sciences":               "SoMS",
+  "School of Law, Governance & Public Policy":   "SoLGPP",
+  "School of Mathematics & Natural Sciences":    "SoMNS",
+  "School of Biosciences":                       "SoB",
+  "School of Engineering":                       "SoE",
+};
+const SIX   = Object.keys(SHORT);
+const BCOLS = ["#6d28d9","#0e7490","#047857","#b45309","#be185d","#1d4ed8"];
+
+window.sw = function(id,btn){
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  btn.classList.add("active");
+};
+
+const _ch={};
+function mkBar(id, labels, data, colors, hbar){
+  const ctx=document.getElementById(id); if(!ctx) return;
+  if(_ch[id]) _ch[id].destroy();
+  _ch[id]=new Chart(ctx,{
+    type:"bar",
+    data:{labels, datasets:[{data, backgroundColor:colors||BCOLS.slice(0,labels.length), borderRadius:5}]},
+    options:{
+      indexAxis: hbar?"y":"x",
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{beginAtZero:true, ticks:{precision:0, font:{size:11}, maxRotation: hbar?0:35}},
+        y:{ticks:{font:{size:11}, maxRotation:0}}
+      }
+    }
+  });
+}
+function mkPie(id, labels, data, colors, doughnut){
+  const ctx=document.getElementById(id); if(!ctx) return;
+  if(_ch[id]) _ch[id].destroy();
+  _ch[id]=new Chart(ctx,{
+    type: doughnut?"doughnut":"pie",
+    data:{labels, datasets:[{data, backgroundColor:colors, borderWidth:2, borderColor:"#fff"}]},
+    options:{plugins:{legend:{display:true, position:"bottom",
+      labels:{boxWidth:14,padding:12,font:{size:12}}}}}
+  });
+}
+function mkStacked(id, labels, datasets){
+  const ctx=document.getElementById(id); if(!ctx) return;
+  if(_ch[id]) _ch[id].destroy();
+  _ch[id]=new Chart(ctx,{
+    type:"bar",
+    data:{labels, datasets},
+    options:{
+      plugins:{legend:{display:true,position:"top",
+        labels:{boxWidth:14,padding:10,font:{size:12}}}},
+      scales:{
+        x:{stacked:true, ticks:{maxRotation:0,font:{size:11}}},
+        y:{stacked:true, beginAtZero:true, ticks:{precision:0}}
+      }
+    }
+  });
+}
+
+let allEv=[],allPar=[],allParts=[],allRes=[];
+
+async function load(){
+  const [evR,parR,partsR,resR,stats,schPar,schEv,daySplit,catSplit,medals,topEv]=await Promise.all([
+    fetch("/api/events").then(r=>r.json()),
+    fetch("/api/participants").then(r=>r.json()),
+    fetch("/api/participation").then(r=>r.json()),
+    fetch("/api/results").then(r=>r.json()),
+    fetch("/api/stats").then(r=>r.json()),
+    fetch("/api/analytics/school-participation").then(r=>r.json()),
+    fetch("/api/analytics/events-per-school").then(r=>r.json()),
+    fetch("/api/analytics/day-split").then(r=>r.json()),
+    fetch("/api/analytics/solo-group-split").then(r=>r.json()),
+    fetch("/api/analytics/medal-tally-clean").then(r=>r.json()),
+    fetch("/api/analytics/top-events-by-registrations").then(r=>r.json()),
+  ]);
+  allEv=evR||[]; allPar=parR||[]; allParts=partsR||[]; allRes=resR||[];
+
+  document.getElementById("sEvents").textContent  = stats.events       ?? allEv.length;
+  document.getElementById("sPar").textContent      = stats.participants  ?? "—";
+  document.getElementById("sResults").textContent  = stats.results       ?? "—";
+
+  // Chart 1 — Participants per school (filter to 6 only)
+  const sp = schPar.filter(d=>SIX.includes(d.school));
+  mkBar("chartSchPar", sp.map(d=>SHORT[d.school]), sp.map(d=>d.count));
+
+  // Chart 2 — Events per school
+  const se = schEv.filter(d=>SIX.includes(d.school));
+  mkBar("chartSchEv", se.map(d=>SHORT[d.school]), se.map(d=>d.count));
+
+  // Chart 3 — Day split pie
+  mkPie("chartDay", daySplit.map(d=>d.day), daySplit.map(d=>d.count),
+        ["#6d28d9","#0e7490"], false);
+
+  // Chart 4 — Solo/Group doughnut
+  mkPie("chartCat", catSplit.map(d=>d.category), catSplit.map(d=>d.count),
+        ["#6d28d9","#0e7490","#94a3b8"], true);
+
+  // Chart 5 — Medal tally stacked bar (exactly 6 schools)
+  mkStacked("chartMedals",
+    medals.map(d=>SHORT[d.school]||d.school),
+    [
+      {label:"🥇 Gold",   data:medals.map(d=>d.gold),   backgroundColor:"#f59e0b", borderRadius:3},
+      {label:"🥈 Silver", data:medals.map(d=>d.silver), backgroundColor:"#94a3b8", borderRadius:3},
+      {label:"🥉 Bronze", data:medals.map(d=>d.bronze), backgroundColor:"#f97316", borderRadius:3},
+    ]
+  );
+
+  // Chart 6 — Top events horizontal bar
+  mkBar("chartTopEv",
+    topEv.map(d=> d.event.length>26 ? d.event.slice(0,24)+"…" : d.event),
+    topEv.map(d=>d.count),
+    topEv.map((_,i)=>BCOLS[i%BCOLS.length]),
+    true   // horizontal
+  );
+
+  // Leaderboard
+  buildLB(medals);
+
+  // School filter
+  const pSch=document.getElementById("pSch");
+  SIX.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s.replace("School of ","");pSch.appendChild(o);});
+
+  renderEv(allEv);
+  renderP(allPar);
+}
+
+function buildLB(medals){
+  // Only show schools that have at least 1 medal
+  const active = medals.filter(m => m.gold + m.silver + m.bronze > 0);
+
+  const cls=["gold","silver","bronze"];
+  const ttl=["🏆 Champion","🥈 Runner-up","🥉 3rd Place"];
+  document.getElementById("podium").innerHTML=active.slice(0,3).map((m,i)=>`
+    <div class="podium-card ${cls[i]}">
+      <div class="podium-trophy">${["🥇","🥈","🥉"][i]}</div>
+      <div class="podium-rank">${ttl[i]}</div>
+      <div class="podium-school">${m.school}</div>
+      <div class="podium-medals">
+        <span style="color:#d97706">🥇 ${m.gold}</span>
+        <span style="color:#475569">🥈 ${m.silver}</span>
+        <span style="color:#c2410c">🥉 ${m.bronze}</span>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("lbRest").innerHTML=active.slice(3).map((m,i)=>`
+    <div class="leader-row">
+      <div class="leader-rank" style="font-size:1.1rem;font-weight:700;color:var(--muted)">${i+4}</div>
+      <div class="leader-name"><strong>${m.school}</strong><span>${m.gold+m.silver+m.bronze} medals</span></div>
+      <div class="leader-medals">
+        <span style="color:#d97706">🥇 ${m.gold}</span>
+        <span style="color:#475569">🥈 ${m.silver}</span>
+        <span style="color:#c2410c">🥉 ${m.bronze}</span>
+      </div>
+    </div>`).join("")||`<div style="text-align:center;padding:20px;color:var(--muted);font-size:.88rem">No other schools with medals</div>`;
+}
+
+function pCount(id){ return allParts.filter(p=>p.event_id===id).length; }
+function wCount(id){ return allRes.filter(r=>r.event_id===id).length; }
+
+function renderEv(data){
+  document.getElementById("evTbl").innerHTML=data.map((e,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:.76rem">${i+1}</td>
+      <td><strong>${e.event_name}</strong></td>
+      <td style="font-size:.8rem">${SHORT[e.departments?.dept_name]||"—"}</td>
+      <td><span class="badge ${e.event_day==="April 1"?"badge-apr1":"badge-apr2"}">${e.event_day||"TBD"}</span></td>
+      <td style="font-size:.82rem">${e.venue||"TBD"}</td>
+      <td style="font-size:.82rem">${e.event_time||"—"}</td>
+      <td><span class="badge ${e.category==="Solo"?"badge-solo":"badge-group"}">${e.category}</span></td>
+      <td style="text-align:center">${pCount(e.event_id)}</td>
+      <td style="text-align:center">${wCount(e.event_id)}</td>
+    </tr>`).join("")||`<tr><td colspan="9" class="empty">No events</td></tr>`;
+}
+
+window.filterEv=function(){
+  const q=document.getElementById("evQ").value.toLowerCase();
+  const day=document.getElementById("evDay").value;
+  const cat=document.getElementById("evCat").value;
+  renderEv(allEv.filter(e=>e.event_name.toLowerCase().includes(q)&&(!day||e.event_day===day)&&(!cat||e.category===cat)));
+};
+
+function renderP(data){
+  document.getElementById("pTbl").innerHTML=data.map((p,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:.76rem">${i+1}</td>
+      <td><strong>${p.name}</strong></td>
+      <td style="font-size:.82rem">${p.mail_id||"—"}</td>
+      <td style="font-size:.82rem">${p.phone_number||"—"}</td>
+      <td style="font-size:.8rem">${SHORT[p.school]||p.school||"—"}</td>
+    </tr>`).join("")||`<tr><td colspan="5" class="empty">No participants</td></tr>`;
+}
+
+window.filterP=function(){
+  const q=document.getElementById("pQ").value.toLowerCase();
+  const sch=document.getElementById("pSch").value;
+  renderP(allPar.filter(p=>
+    ((p.name||"").toLowerCase().includes(q)||(p.mail_id||"").toLowerCase().includes(q))&&
+    (!sch||p.school===sch)
+  ));
+};
+
+load();
+</script>
+</body>
+</html>

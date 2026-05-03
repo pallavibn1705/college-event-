@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>OJAS FEST — Chanakya University</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <style>
+    .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;text-align:center;background:#0a0820}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 20% 30%,rgba(139,92,246,.35) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 80% 70%,rgba(200,168,75,.25) 0%,transparent 55%),radial-gradient(ellipse 40% 50% at 50% 50%,rgba(220,38,38,.15) 0%,transparent 60%)}
+    .hero-art{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .hero-art svg{position:absolute;opacity:.07}
+    .particles{position:absolute;inset:0;pointer-events:none}
+    .dot{position:absolute;border-radius:50%;animation:float linear infinite}
+    @keyframes float{0%{transform:translateY(0) scale(1);opacity:.6}50%{opacity:.2}100%{transform:translateY(-100vh) scale(.5);opacity:0}}
+    .hero-lines{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .hero-lines::before,.hero-lines::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,.5),transparent)}
+    .hero-lines::before{top:30%}.hero-lines::after{top:70%}
+    .hero-content{position:relative;z-index:10;padding:0 1.5rem}
+    .hero-logo{margin-bottom:24px}
+    .hero-logo img{height:70px;filter:brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(5deg);opacity:.9}
+    .hero-tag{font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:rgba(200,168,75,.9);margin-bottom:16px;font-weight:600}
+    .hero-title{font-size:clamp(3.5rem,10vw,7rem);font-weight:900;line-height:1;letter-spacing:-2px;background:linear-gradient(135deg,#fff 0%,#c8a84b 50%,#fff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+    .hero-subtitle{font-size:clamp(.9rem,2.5vw,1.2rem);color:rgba(255,255,255,.65);letter-spacing:4px;text-transform:uppercase;margin-bottom:6px}
+    .hero-dates{display:inline-block;margin-top:10px;background:rgba(200,168,75,.15);border:1px solid rgba(200,168,75,.4);color:#c8a84b;padding:6px 20px;border-radius:20px;font-size:.88rem;font-weight:700;letter-spacing:2px}
+    .hero-tagline{margin-top:14px;font-size:.88rem;color:rgba(255,255,255,.45);letter-spacing:1px;text-transform:uppercase}
+    .hero-tagline span{color:rgba(200,168,75,.7);margin:0 8px}
+    .hero-stats{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+    .hstat{text-align:center}
+    .hstat-num{font-size:2rem;font-weight:900;color:#c8a84b;line-height:1}
+    .hstat-label{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+    .portal-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+    .portal-btn{display:flex;align-items:center;gap:10px;padding:14px 28px;border-radius:12px;font-size:.95rem;font-weight:800;border:none;cursor:pointer;transition:all .2s;letter-spacing:.3px}
+    .portal-btn-icon{font-size:1.3rem}
+    .pb-mgmt{background:rgba(109,40,217,.9);color:#fff;border:1px solid rgba(167,139,250,.4)}
+    .pb-student{background:rgba(14,116,144,.9);color:#fff;border:1px solid rgba(125,211,252,.4)}
+    .pb-coord{background:rgba(4,120,87,.9);color:#fff;border:1px solid rgba(110,231,183,.4)}
+    .pb-mgmt:hover{background:#6d28d9;transform:translateY(-2px);box-shadow:0 8px 24px rgba(109,40,217,.4)}
+    .pb-student:hover{background:#0891b2;transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,116,144,.4)}
+    .pb-coord:hover{background:#059669;transform:translateY(-2px);box-shadow:0 8px 24px rgba(4,120,87,.4)}
+    .scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.3);font-size:.75rem;letter-spacing:1px;text-align:center;animation:bounce 2s infinite}
+    @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+    .portals-section{background:var(--brand);padding:56px 1.5rem}
+    .portals-inner{max-width:1000px;margin:0 auto}
+    .portals-title{text-align:center;color:rgba(255,255,255,.9);font-size:1.3rem;font-weight:800;margin-bottom:8px}
+    .portals-sub{text-align:center;color:rgba(255,255,255,.4);font-size:.88rem;margin-bottom:36px}
+    .portal-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .pcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px 24px;transition:all .2s;display:block}
+    .pcard:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+    .pcard-icon{font-size:2.2rem;margin-bottom:14px}
+    .pcard-name{font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:8px}
+    .pcard-desc{font-size:.84rem;color:rgba(255,255,255,.5);line-height:1.6}
+    .pcard-arrow{margin-top:18px;display:inline-block;font-size:.82rem;font-weight:700;padding:7px 18px;border-radius:8px}
+    .pcard-mgmt .pcard-arrow{background:rgba(109,40,217,.8);color:#fff}
+    .pcard-student .pcard-arrow{background:rgba(14,116,144,.8);color:#fff}
+    .pcard-coord .pcard-arrow{background:rgba(4,120,87,.8);color:#fff}
+    .info-strip{background:linear-gradient(90deg,#c8a84b,#f59e0b,#c8a84b);padding:14px 1.5rem;text-align:center;font-size:.85rem;font-weight:700;color:#1e1b4b;letter-spacing:1px}
+    .info-strip span{margin:0 16px}
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <img src="/cu_logo.png" alt="Chanakya University"/>
+      OJAS FEST
+    </div>
+    <div class="topbar-links">
+      <a href="/management/">📊 Management</a>
+      <a href="/students/">🎓 Students</a>
+      <a href="/coordinators/">📋 Coordinators</a>
+    </div>
+  </nav>
+
+  <div class="info-strip">
+    <span>1 University</span>•<span>36 Competitions</span>•<span>6 Schools</span>•<span>2 Trophies</span>•<span>108 Prizes</span>•<span>₹4L Prize Pool</span>
+  </div>
+
+  <section class="hero">
+    <div class="hero-art">
+      <svg width="500" height="500" style="top:-100px;left:-120px" viewBox="0 0 500 500">
+        <circle cx="250" cy="250" r="240" fill="none" stroke="#c8a84b" stroke-width="1.5"/>
+        <circle cx="250" cy="250" r="180" fill="none" stroke="#c8a84b" stroke-width=".5"/>
+      </svg>
+      <svg width="400" height="400" style="bottom:-80px;right:-100px" viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="190" fill="none" stroke="#c8a84b" stroke-width="1.5"/>
+        <circle cx="200" cy="200" r="130" fill="none" stroke="#c8a84b" stroke-width=".5"/>
+      </svg>
+      <svg width="200" height="400" style="right:8%;top:10%;opacity:.12" viewBox="0 0 200 400">
+        <ellipse cx="100" cy="60" rx="22" ry="22" fill="#c8a84b"/>
+        <path d="M100 82 C80 120 60 160 90 200 C70 240 50 290 80 330" stroke="#c8a84b" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M100 130 C130 110 170 90 180 70" stroke="#c8a84b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M95 130 C65 115 30 100 20 80" stroke="#c8a84b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M90 200 C60 220 30 260 20 300" stroke="#c8a84b" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M95 205 C115 225 140 260 150 310" stroke="#c8a84b" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </svg>
+      <svg width="160" height="320" style="left:6%;bottom:15%;opacity:.09" viewBox="0 0 160 320">
+        <ellipse cx="80" cy="40" rx="18" ry="18" fill="#a78bfa"/>
+        <path d="M80 58 C65 90 50 130 75 160 C55 195 40 230 60 270" stroke="#a78bfa" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M78 100 C100 85 130 70 145 55" stroke="#a78bfa" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M76 100 C55 88 25 75 12 60" stroke="#a78bfa" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M72 162 C48 180 28 215 18 250" stroke="#a78bfa" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M76 165 C95 183 118 215 125 255" stroke="#a78bfa" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="particles" id="particles"></div>
+    <div class="hero-lines"></div>
+
+    <div class="hero-content">
+      <div class="hero-logo"><img src="/cu_logo.png" alt="Chanakya University"/></div>
+      <div class="hero-tag">Chanakya University · Student Affairs</div>
+      <h1 class="hero-title">OJAS FEST</h1>
+      <div class="hero-subtitle">Intra University Cultural Fest</div>
+      <div class="hero-dates">1st – 2nd April 2026</div>
+      <div class="hero-tagline">Compete <span>•</span> Reward <span>•</span> Celebrate</div>
+
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num" id="hEvents">—</div><div class="hstat-label">Competitions</div></div>
+        <div class="hstat"><div class="hstat-num" id="hPar">—</div><div class="hstat-label">Participants</div></div>
+        <div class="hstat"><div class="hstat-num">6</div><div class="hstat-label">Schools</div></div>
+        <div class="hstat"><div class="hstat-num">₹4L</div><div class="hstat-label">Prize Pool</div></div>
+        <div class="hstat"><div class="hstat-num" id="hResults">—</div><div class="hstat-label">Results In</div></div>
+      </div>
+
+      <div class="portal-row">
+        <a href="/management/"><button class="portal-btn pb-mgmt"><span class="portal-btn-icon">📊</span>Management Portal</button></a>
+        <a href="/students/"><button class="portal-btn pb-student"><span class="portal-btn-icon">🎓</span>Student Portal</button></a>
+        <a href="/coordinators/"><button class="portal-btn pb-coord"><span class="portal-btn-icon">📋</span>Coordinator Portal</button></a>
+      </div>
+    </div>
+    <div class="scroll-hint">↓ &nbsp; SCROLL TO EXPLORE</div>
+  </section>
+
+  <section class="portals-section">
+    <div class="portals-inner">
+      <div class="portals-title">Choose Your Portal</div>
+      <div class="portals-sub">Three dedicated spaces — built for everyone at OJAS FEST</div>
+      <div class="portal-cards">
+        <a class="pcard pcard-mgmt" href="/management/">
+          <div class="pcard-icon">📊</div>
+          <div class="pcard-name">Management Portal</div>
+          <div class="pcard-desc">School-wise analytics, participation trends, medal leaderboard, 5 live charts. Complete oversight of OJAS FEST 2026.</div>
+          <span class="pcard-arrow">Open Analytics →</span>
+        </a>
+        <a class="pcard pcard-student" href="/students/">
+          <div class="pcard-icon">🎓</div>
+          <div class="pcard-name">Student Portal</div>
+          <div class="pcard-desc">Search any event by name — see venue, time, participants list, and winners. Check if your name is on the winners board.</div>
+          <span class="pcard-arrow">Search Events →</span>
+        </a>
+        <a class="pcard pcard-coord" href="/coordinators/">
+          <div class="pcard-icon">📋</div>
+          <div class="pcard-name">Coordinator Portal</div>
+          <div class="pcard-desc">Add events on the spot, update venue & timing, enter results live as they happen. Students see updates instantly.</div>
+          <span class="pcard-arrow">Manage Events →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>OJAS FEST 2026 · Chanakya University · Student Affairs Division · 1st & 2nd April 2026</p>
+  </footer>
+
+  <script>
+    // Live stats via Flask API — all 3 numbers are live from Supabase
+    fetch("/api/stats")
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById("hEvents").textContent  = d.events       ?? "—";
+        document.getElementById("hPar").textContent     = d.participants  ?? "—";
+        document.getElementById("hResults").textContent = d.results       ?? "—";
+      })
+      .catch(() => {});
+
+    // Floating particles
+    const container = document.getElementById("particles");
+    const colors = ["#c8a84b","#a78bfa","#60a5fa","#f472b6","#34d399"];
+    for(let i=0;i<35;i++){
+      const dot=document.createElement("div");
+      dot.className="dot";
+      const size=Math.random()*4+2;
+      dot.style.cssText=`width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;bottom:${Math.random()*20-10}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s;opacity:${Math.random()*.5+.1};`;
+      container.appendChild(dot);
+    }
+  </script>
+</body>
+</html>
